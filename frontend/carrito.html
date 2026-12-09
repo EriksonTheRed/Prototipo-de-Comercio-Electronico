@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Compra de artículos</title></head>
+<body>
+  <h2>Compra de artículos</h2>
+  <label>Buscar artículo:</label><input type="text" id="clave"><button onclick="buscar()">Buscar</button>
+  <div id="resultados"></div>
+  <button onclick="verCarrito()">Carrito de compra</button>
+  <div id="carrito" style="display:none;">
+    <h3>Artículos en el carrito</h3>
+    <div id="listaCarrito"></div>
+    <button onclick="eliminarCarrito()">Eliminar carrito</button>
+    <button onclick="seguirComprando()">Seguir comprando</button>
+  </div>
+  <a href="menu.html">Regresar</a>
+  <script>
+    function foto(f){
+      if(!f) return '';
+      if(typeof f==='string') return 'data:image/jpeg;base64,'+f;
+      if(Array.isArray(f)){ var b=''; for(var i=0;i<f.length;i++) b+=String.fromCharCode(f[i]); return 'data:image/jpeg;base64,'+btoa(b); }
+      return '';
+    }
+    function buscar(){
+      var clave=document.getElementById('clave').value;
+      document.getElementById('resultados').innerHTML='Buscando...';
+      fetch('/ServicioArticulos/articulos/consulta_articulos?clave='+encodeURIComponent(clave)+'&id_usuario='+localStorage.getItem('id_usuario')+'&token='+localStorage.getItem('token'))
+        .then(r=>r.json()).then(data=>{
+          if(data.mensaje){document.getElementById('resultados').innerHTML=data.mensaje;return;}
+          var html='';
+          data.forEach(a=>{
+            var img=a.fotografia?'<img src="'+foto(a.fotografia)+'" width="50">':'(sin imagen)';
+            var st=(a.cantidad!==undefined&&a.cantidad!==null)?' (Stock: '+a.cantidad+')':'';
+            html+='<div style="border:1px solid #ccc;padding:5px;margin:5px;">'+img+' <b>'+a.nombre+'</b> - '+(a.descripcion||'')+' - $'+a.precio+st+
+              ' <input type="number" id="cant_'+a.id_articulo+'" value="1" min="1" step="1" style="width:60px;">'+
+              ' <button onclick="comprar('+a.id_articulo+')">Compra</button></div>';
+          });
+          document.getElementById('resultados').innerHTML=html||'No se encontraron artículos';
+        }).catch(e=>document.getElementById('resultados').innerHTML='Error de conexión');
+    }
+    function comprar(id){
+      var c=parseInt(document.getElementById('cant_'+id).value);
+      if(isNaN(c)||c<=0){alert('La cantidad debe ser mayor a cero');return;}
+      fetch('/ServicioCompras/compras/compra_articulo',{method:'PUT',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id_articulo:id,cantidad:c,id_usuario:parseInt(localStorage.getItem('id_usuario')),token:localStorage.getItem('token')})})
+        .then(r=>r.json()).then(d=>{alert(d.mensaje); if(d.mensaje==='OK') buscar();});
+    }
+    function verCarrito(){
+      document.getElementById('carrito').style.display='block';
+      document.getElementById('listaCarrito').innerHTML='Cargando...';
+      fetch('/ServicioCompras/compras/consulta_carrito?id_usuario='+localStorage.getItem('id_usuario')+'&token='+localStorage.getItem('token'))
+        .then(r=>r.json()).then(data=>{
+          if(data.mensaje){document.getElementById('listaCarrito').innerHTML=data.mensaje;return;}
+          if(data.length===0){document.getElementById('listaCarrito').innerHTML='Carrito vacío';return;}
+          var html='';var total=0;
+          data.forEach(a=>{
+            var costo=a.cantidad*a.precio; total+=costo;
+            var img=a.fotografia?'<img src="'+foto(a.fotografia)+'" width="40">':'';
+            html+='<div>'+img+' '+a.nombre+' - Cant: '+a.cantidad+' - Precio: $'+a.precio+' - Costo: $'+costo+
+              ' <button onclick="eliminarArticulo('+a.id_articulo+')">Eliminar artículo</button></div>';
+          });
+          html+='<div><strong>Total: $'+total+'</strong></div>';
+          document.getElementById('listaCarrito').innerHTML=html;
+        });
+    }
+    function eliminarArticulo(id){
+      fetch('/ServicioCompras/compras/elimina_articulo_carrito_compra?id_usuario='+localStorage.getItem('id_usuario')+'&id_articulo='+id+'&token='+localStorage.getItem('token'),{method:'DELETE'})
+        .then(r=>r.json()).then(d=>{alert(d.mensaje);verCarrito();});
+    }
+    function eliminarCarrito(){
+      if(!confirm('¿Eliminar todo el carrito?'))return;
+      fetch('/ServicioCompras/compras/elimina_carrito_compra?id_usuario='+localStorage.getItem('id_usuario')+'&token='+localStorage.getItem('token'),{method:'DELETE'})
+        .then(r=>r.json()).then(d=>{alert(d.mensaje);verCarrito();});
+    }
+    function seguirComprando(){
+      document.getElementById('carrito').style.display='none';
+      document.getElementById('clave').value='';
+      document.getElementById('resultados').innerHTML='';
+      document.getElementById('listaCarrito').innerHTML='';
+      window.scrollTo(0,0);
+    }
+  </script>
+</body>
+</html>

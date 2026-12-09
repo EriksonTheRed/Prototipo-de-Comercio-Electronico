@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: t92021630081-servicio-compras
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: t92021630081-servicio-compras
+  template:
+    metadata:
+      labels:
+        app: t92021630081-servicio-compras
+    spec:
+      containers:
+      - name: servicio-compras
+        image: t92021630081acr.azurecr.io/t92021630081-servicio-compras:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: MYSQL_HOST
+          valueFrom:
+            secretKeyRef:
+              name: t92021630081-mysql-secret
+              key: MYSQL_HOST
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: t92021630081-mysql-secret
+              key: MYSQL_USER
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: t92021630081-mysql-secret
+              key: MYSQL_PASSWORD

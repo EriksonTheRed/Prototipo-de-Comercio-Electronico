@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Registro de usuario</title></head>
+<body>
+  <h2>Registro de usuario</h2>
+  <form id="registroForm">
+    <label>Email *</label><input type="email" id="email" required><br>
+    <label>Contraseña *</label><input type="password" id="password" required><br>
+    <label>Nombre *</label><input type="text" id="nombre" required><br>
+    <label>Apellido paterno *</label><input type="text" id="apellido_paterno" required><br>
+    <label>Apellido materno</label><input type="text" id="apellido_materno"><br>
+    <label>Fecha de nacimiento *</label><input type="datetime-local" id="fecha_nacimiento" required><br>
+    <label>Teléfono</label><input type="number" id="telefono" min="0" step="1"><br>
+    <label>Género</label><select id="genero"><option value="M">Masculino</option><option value="F">Femenino</option></select><br>
+    <label>Foto</label><input type="file" id="foto" accept="image/*"><br>
+    <button type="submit">Registrar usuario</button>
+  </form>
+  <a href="index.html">Cancelar</a>
+  <script>
+    document.getElementById('registroForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var tel = document.getElementById('telefono').value;
+      if (tel !== '' && (isNaN(parseInt(tel)) || parseInt(tel) < 0)) { alert('El teléfono no puede ser negativo'); return; }
+      var file = document.getElementById('foto').files[0];
+      function submit(fotoArr) {
+        var data = {
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          nombre: document.getElementById('nombre').value,
+          apellido_paterno: document.getElementById('apellido_paterno').value,
+          apellido_materno: document.getElementById('apellido_materno').value || null,
+          fecha_nacimiento: document.getElementById('fecha_nacimiento').value,
+          telefono: tel !== '' ? parseInt(tel) : null,
+          genero: document.getElementById('genero').value,
+          foto: fotoArr
+        };
+        fetch('/ServicioUsuarios/usuarios/alta_usuario', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)})
+          .then(r => r.json()).then(d => {
+            alert(d.mensaje);
+            if (d.mensaje.includes('alta')) window.location.href = 'index.html';
+          });
+      }
+      if (file) { var r = new FileReader(); r.onload = function(){ submit(Array.from(new Uint8Array(r.result))); }; r.readAsArrayBuffer(file); }
+      else { submit(null); }
+    });
+  </script>
+</body>
+</html>

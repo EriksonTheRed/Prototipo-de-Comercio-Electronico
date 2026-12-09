@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: t92021630081-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: \"true\"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - 68.155.160.32.nip.io
+    secretName: t92021630081-tls-secret
+  rules:
+  - host: 68.155.160.32.nip.io
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: t92021630081-nginx
+            port:
+              number: 80

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Acceso al sistema</title></head>
+<body>
+  <h2>Acceso al sistema</h2>
+  <form id="loginForm">
+    <label>Email</label><input type="email" id="email" required><br>
+    <label>Password</label><input type="password" id="password" required><br>
+    <button type="submit">Aceptar</button>
+  </form>
+  <a href="registro.html">Registro de usuario</a>
+  <script>
+    window.onload = function() {
+      if (localStorage.getItem('id_usuario')) window.location.href = 'menu.html';
+    };
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var email = document.getElementById('email').value;
+      var password = document.getElementById('password').value;
+      fetch('/ServicioUsuarios/usuarios/login?email=' + encodeURIComponent(email) + '&password=' + encodeURIComponent(password))
+        .then(r => r.json())
+        .then(data => {
+          if (data.id_usuario) {
+            localStorage.setItem('id_usuario', data.id_usuario);
+            localStorage.setItem('token', data.token);
+            window.location.href = 'menu.html';
+          } else { alert(data.mensaje); }
+        })
+        .catch(err => alert('Error de conexión'));
+    });
+  </script>
+</body>
+</html>

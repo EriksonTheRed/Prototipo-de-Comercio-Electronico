@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: t92021630081-tls-cert
+spec:
+  secretName: t92021630081-tls-secret
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: "68.155.160.63.nip.io"
+  dnsNames:
+  - "68.155.160.63.nip.io"

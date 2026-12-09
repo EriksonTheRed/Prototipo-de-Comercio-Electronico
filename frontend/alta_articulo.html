@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Alta de Artículo</title></head>
+<body>
+  <h2>Alta de Artículo</h2>
+  <form id="articuloForm">
+    <label>Nombre *</label><input type="text" id="nombre" required><br>
+    <label>Descripción</label><textarea id="descripcion"></textarea><br>
+    <label>Precio *</label><input type="number" id="precio" step="0.01" min="0.01" required><br>
+    <label>Cantidad *</label><input type="number" id="cantidad" min="1" step="1" required><br>
+    <label>Fotografía</label><input type="file" id="fotografia" accept="image/*"><br>
+    <button type="submit">Dar de alta</button>
+  </form>
+  <a href="menu.html">Regresar</a>
+  <script>
+    document.getElementById('articuloForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var precio = parseFloat(document.getElementById('precio').value);
+      var cantidad = parseInt(document.getElementById('cantidad').value);
+      if (isNaN(precio) || precio <= 0) { alert('El precio debe ser mayor a cero'); return; }
+      if (isNaN(cantidad) || cantidad <= 0) { alert('La cantidad debe ser mayor a cero'); return; }
+      var file = document.getElementById('fotografia').files[0];
+      function submit(fotoArr) {
+        var data = {
+          nombre: document.getElementById('nombre').value,
+          descripcion: document.getElementById('descripcion').value || null,
+          precio: precio,
+          cantidad: cantidad,
+          id_usuario: parseInt(localStorage.getItem('id_usuario')),
+          token: localStorage.getItem('token'),
+          fotografia: fotoArr
+        };
+        fetch('/ServicioArticulos/articulos/alta_articulo', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)})
+          .then(r => r.json()).then(d => {
+            alert(d.mensaje);
+            if (d.mensaje === 'OK') window.location.href = 'menu.html';
+          })
+          .catch(err => alert('Error de conexión'));
+      }
+      if (file) {
+        var r = new FileReader();
+        r.onload = function(){ submit(Array.from(new Uint8Array(r.result))); };
+        r.readAsArrayBuffer(file);
+      } else { submit(null); }
+    });
+  </script>
+</body>
+</html>

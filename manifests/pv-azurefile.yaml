@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: t92021630081-pv
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  azureFile:
+    secretName: t92021630081-storage-secret
+    shareName: t92021630081rca
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid=101
+    - gid=101

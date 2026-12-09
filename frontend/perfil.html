@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Perfil del usuario</title></head>
+<body>
+  <h2>Perfil del usuario</h2>
+  <form id="perfilForm">
+    <label>Email *</label><input type="email" id="email" required><br>
+    <label>Contraseña</label><input type="password" id="password" placeholder="Dejar vacío para no cambiar"><br>
+    <label>Nombre *</label><input type="text" id="nombre" required><br>
+    <label>Apellido paterno *</label><input type="text" id="apellido_paterno" required><br>
+    <label>Apellido materno</label><input type="text" id="apellido_materno"><br>
+    <label>Fecha de nacimiento *</label><input type="datetime-local" id="fecha_nacimiento" required><br>
+    <label>Teléfono</label><input type="number" id="telefono" min="0" step="1"><br>
+    <label>Género</label><select id="genero"><option value="M">Masculino</option><option value="F">Femenino</option></select><br>
+    <label>Foto</label><input type="file" id="foto" accept="image/*"><br>
+    <button type="submit">Guardar cambios</button>
+    <button type="button" onclick="quitarFoto()">Quitar foto</button>
+  </form>
+  <a href="menu.html">Regresar</a>
+  <script>
+    window.onload = function() {
+      if (!localStorage.getItem('id_usuario')) { window.location.href = 'index.html'; return; }
+      fetch('/ServicioUsuarios/usuarios/consulta_usuario?id_usuario=' + localStorage.getItem('id_usuario') + '&token=' + localStorage.getItem('token'))
+        .then(r => r.json()).then(d => {
+          if (d.mensaje) { alert(d.mensaje); window.location.href = 'index.html'; return; }
+          document.getElementById('email').value = d.email;
+          document.getElementById('nombre').value = d.nombre;
+          document.getElementById('apellido_paterno').value = d.apellido_paterno;
+          document.getElementById('apellido_materno').value = d.apellido_materno || '';
+          if (d.fecha_nacimiento) document.getElementById('fecha_nacimiento').value = d.fecha_nacimiento.substring(0,16);
+          document.getElementById('telefono').value = d.telefono || '';
+          document.getElementById('genero').value = d.genero || 'M';
+        });
+    };
+    document.getElementById('perfilForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var tel = document.getElementById('telefono').value;
+      if (tel !== '' && (isNaN(parseInt(tel)) || parseInt(tel) < 0)) { alert('El teléfono no puede ser negativo'); return; }
+      var file = document.getElementById('foto').files[0];
+      function submit(fotoArr) {
+        var data = {
+          email: document.getElementById('email').value,
+          nombre: document.getElementById('nombre').value,
+          apellido_paterno: document.getElementById('apellido_paterno').value,
+          apellido_materno: document.getElementById('apellido_materno').value || null,
+          fecha_nacimiento: document.getElementById('fecha_nacimiento').value,
+          telefono: tel !== '' ? parseInt(tel) : null,
+          genero: document.getElementById('genero').value,
+          foto: fotoArr
+        };
+        var pw = document.getElementById('password').value;
+        if (pw) data.password = pw;
+        fetch('/ServicioUsuarios/usuarios/modifica_usuario?id_usuario=' + localStorage.getItem('id_usuario') + '&token=' + localStorage.getItem('token'), {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)})
+          .then(r => r.json()).then(d => alert(d.mensaje));
+      }
+      if (file) { var r = new FileReader(); r.onload = function(){ submit(Array.from(new Uint8Array(r.result))); }; r.readAsArrayBuffer(file); }
+      else { submit(null); }
+    });
+    function quitarFoto() {
+      submit({foto: null});
+    }
+  </script>
+</body>
+</html>

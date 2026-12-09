@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Menú principal</title></head>
+<body>
+  <h2>Menú principal</h2>
+  <p>Bienvenido, usuario <span id="userId"></span></p>
+  <a href="perfil.html">Perfil del usuario</a><br>
+  <a href="alta_articulo.html">Alta de Artículo</a><br>
+  <a href="carrito.html">Carrito de Compra</a><br>
+  <button onclick="eliminarPerfil()">Eliminar perfil</button>
+  <button onclick="salir()">Salir</button>
+  <script>
+    window.onload = function() {
+      var id = localStorage.getItem('id_usuario');
+      if (!id) { window.location.href = 'index.html'; return; }
+      document.getElementById('userId').textContent = id;
+    };
+    function salir() {
+      localStorage.removeItem('id_usuario');
+      localStorage.removeItem('token');
+      window.location.href = 'index.html';
+    }
+    function eliminarPerfil() {
+      if (!confirm('¿Seguro que deseas eliminar tu perfil?')) return;
+      fetch('/ServicioUsuarios/usuarios/borra_usuario?id_usuario=' + localStorage.getItem('id_usuario') + '&token=' + localStorage.getItem('token'), {method:'DELETE'})
+        .then(r => r.json()).then(d => {
+          alert(d.mensaje);
+          if (d.mensaje.includes('borró')) salir();
+        });
+    }
+  </script>
+</body>
+</html>
